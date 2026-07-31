@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    image: banner-server:latest
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 2s
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:size=64M,uid=65534,gid=65534
+    mem_limit: 256m
+    cpus: 1.0
+    restart: unless-stopped
+    environment:
+      - FINGERPRINT_LISTEN=:8080
+      - FINGERPRINT_RULES_PATH=/app/rules/rules.yaml
+
+  client:
+    build:
+      context: .
+      dockerfile: Dockerfile.client
+    image: banner-client:latest
+    networks:
+      - internal
+    depends_on:
+      server:
+        condition: service_healthy
+    profiles:
+      - cli
+    volumes:
+      - ./data:/data:ro
+
+networks:
+  internal:
+    driver: bridge

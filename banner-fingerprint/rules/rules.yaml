@@ -187,5 +187,5 @@ rules:
     priority: 60
     matchers:
       - pattern: '^\x16\x03[\x00-\x03]'
-    base_confidence: 0.8
+    base_confidence: 0.85
     port_hints: [443, 8443, 993, 995, 465]

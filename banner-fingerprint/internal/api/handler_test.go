@@ -225,26 +225,18 @@ func TestHandleFingerprint_TooManyScans(t *testing.T) {
 }
 
 func TestHandleFingerprint_OversizedBody(t *testing.T) {
-	ts := newTestServer(t)
-	defer ts.Close()
+	eng := newTestEngine(t)
 
-	// Create a body larger than 10MB
-	// We'll send a request with Content-Length larger than 10MB but only a small body
-	// since we can't practically send 10MB in a test — use Content-Length header trick
-	smallBody := `{"scans":[{"ip":"1.2.3.4","port":80,"banner":"test"}]}`
-
-	req, _ := http.NewRequest("POST", ts.URL+"/fingerprint", strings.NewReader(smallBody))
+	// Test Content-Length check directly via httptest (bypass HTTP client Content-Length validation)
+	req := httptest.NewRequest("POST", "/fingerprint", strings.NewReader("x"))
 	req.Header.Set("Content-Type", "application/json")
 	req.ContentLength = 11 << 20 // 11 MB
 
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	defer resp.Body.Close()
+	w := httptest.NewRecorder()
+	handleFingerprint(eng)(w, req)
 
-	if resp.StatusCode != http.StatusRequestEntityTooLarge {
-		t.Errorf("expected 413, got %d", resp.StatusCode)
+	if w.Code != http.StatusRequestEntityTooLarge {
+		t.Errorf("expected 413, got %d", w.Code)
 	}
 }
 

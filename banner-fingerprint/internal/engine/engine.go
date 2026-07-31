@@ -41,6 +41,14 @@ func (e *Engine) Identify(scan models.ScanRequest) models.FingerprintResult {
 	// Preprocess banner
 	banner := preprocessBanner(scan.Banner)
 
+	// Empty or whitespace-only banners get no match
+	if len(banner) == 0 {
+		return models.FingerprintResult{
+			IP: scan.IP, Port: scan.Port,
+			Protocol: "unknown", Confidence: 0,
+		}
+	}
+
 	// Special handling for MySQL binary handshake packets
 	// Check for TLS first
 	if matchTLS(banner) {
