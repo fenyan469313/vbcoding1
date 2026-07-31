@@ -1,0 +1,191 @@
+rules:
+  - id: ssh-openssh
+    protocol: SSH
+    product: OpenSSH
+    priority: 100
+    matchers:
+      - pattern: 'SSH-\d+\.\d+-OpenSSH[_\s](\S+)'
+        flags: i
+        captures:
+          version: 1
+    os_patterns:
+      - pattern: 'Ubuntu-\d+'
+        product: Ubuntu
+      - pattern: 'Debian-\d+'
+        product: Debian
+    base_confidence: 0.9
+    port_hints: [22, 2222]
+
+  - id: ssh-generic
+    protocol: SSH
+    product: ""
+    priority: 50
+    matchers:
+      - pattern: 'SSH-\d+\.\d+-(\S+)'
+        flags: i
+        captures:
+          version: 1
+    base_confidence: 0.8
+    port_hints: [22, 2222]
+
+  - id: http-generic
+    protocol: HTTP
+    product: ""
+    priority: 40
+    matchers:
+      - pattern: 'HTTP/(\d+\.\d+)\s+\d{3}'
+        captures:
+          version: 1
+    base_confidence: 0.75
+    port_hints: [80, 443, 8080, 8443, 8000, 8888]
+
+  - id: http-nginx
+    protocol: HTTP
+    product: nginx
+    priority: 100
+    matchers:
+      - pattern: 'Server:\s*nginx/(\S+)'
+        flags: i
+        captures:
+          version: 1
+      - pattern: 'HTTP/'
+    os_patterns:
+      - pattern: '\(Ubuntu\)'
+        product: Ubuntu
+    base_confidence: 0.9
+    port_hints: [80, 443, 8080, 8443]
+
+  - id: http-apache
+    protocol: HTTP
+    product: Apache
+    priority: 100
+    matchers:
+      - pattern: 'Server:\s*Apache/(\S+)'
+        flags: i
+        captures:
+          version: 1
+    os_patterns:
+      - pattern: '\(Ubuntu\)'
+        product: Ubuntu
+    base_confidence: 0.9
+    port_hints: [80, 443]
+
+  - id: http-jetty
+    protocol: HTTP
+    product: Jetty
+    priority: 100
+    matchers:
+      - pattern: 'Server:\s*Jetty/(\S+)'
+        flags: i
+        captures:
+          version: 1
+    base_confidence: 0.9
+    port_hints: [8080, 8443]
+
+  - id: http-iis
+    protocol: HTTP
+    product: Microsoft-IIS
+    priority: 100
+    matchers:
+      - pattern: 'Server:\s*Microsoft-IIS/(\S+)'
+        flags: i
+        captures:
+          version: 1
+    base_confidence: 0.9
+    port_hints: [80, 443]
+
+  - id: mysql-handshake
+    protocol: MySQL
+    product: MySQL
+    priority: 100
+    matchers:
+      - pattern: '(\d+\.\d+\.\d+)'
+        captures:
+          version: 1
+    base_confidence: 0.85
+    port_hints: [3306, 33060]
+
+  - id: redis-resp
+    protocol: Redis
+    product: Redis
+    priority: 50
+    matchers:
+      - pattern: '^[-+:$*]'
+    base_confidence: 0.7
+    port_hints: [6379, 6380]
+
+  - id: redis-error
+    protocol: Redis
+    product: Redis
+    priority: 90
+    matchers:
+      - pattern: '^-ERR\s'
+    base_confidence: 0.85
+    port_hints: [6379]
+
+  - id: redis-noauth
+    protocol: Redis
+    product: Redis
+    priority: 90
+    matchers:
+      - pattern: '^-NOAUTH\s'
+    base_confidence: 0.85
+    port_hints: [6379]
+
+  - id: redis-pong
+    protocol: Redis
+    product: Redis
+    priority: 90
+    matchers:
+      - pattern: '^\+PONG'
+    base_confidence: 0.85
+    port_hints: [6379]
+
+  - id: ftp-generic
+    protocol: FTP
+    product: ""
+    priority: 40
+    matchers:
+      - pattern: '^220[\s-]'
+    base_confidence: 0.7
+    port_hints: [21, 2121]
+
+  - id: ftp-proftpd
+    protocol: FTP
+    product: ProFTPD
+    priority: 100
+    matchers:
+      - pattern: '220\s+ProFTPD\s+(\S+)'
+        captures:
+          version: 1
+    base_confidence: 0.9
+    port_hints: [21]
+
+  - id: ftp-vsftpd
+    protocol: FTP
+    product: vsFTPd
+    priority: 100
+    matchers:
+      - pattern: '220\s+\(vsFTPd\s+(\S+)\)'
+        captures:
+          version: 1
+    base_confidence: 0.9
+    port_hints: [21]
+
+  - id: ftp-pureftpd
+    protocol: FTP
+    product: Pure-FTPd
+    priority: 100
+    matchers:
+      - pattern: '220\s+Welcome to Pure-FTPd'
+    base_confidence: 0.85
+    port_hints: [21]
+
+  - id: tls-handshake
+    protocol: TLS
+    product: ""
+    priority: 60
+    matchers:
+      - pattern: '^\x16\x03[\x00-\x03]'
+    base_confidence: 0.8
+    port_hints: [443, 8443, 993, 995, 465]
